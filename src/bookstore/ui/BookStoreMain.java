@@ -36,30 +36,33 @@ public class BookStoreMain {
 
             switch (menu) {
                 case 1:
-                    registerProduct(false, 0);
+                    showBestSellers();
                     break;
                 case 2:
-                    showAllProducts();
+                    registerProduct(false, 0);
                     break;
                 case 3:
-                    searchProduct();
+                    showAllProducts();
                     break;
                 case 4:
-                    deleteProduct();
+                    searchProduct();
                     break;
                 case 5:
-                    sellProduct();
+                    deleteProduct();
                     break;
                 case 6:
-                    registerFavoriteProduct();
+                    sellProduct();
                     break;
                 case 7:
-                    getFavoriteProduct();
+                    registerFavoriteProduct();
                     break;
                 case 8:
-                    updateProduct();
+                    getFavoriteProduct();
                     break;
                 case 9:
+                    updateProduct();
+                    break;
+                case 10:
                     registerTestData();
                     break;
                 case 0:
@@ -74,15 +77,16 @@ public class BookStoreMain {
     private void printMenu() {
         System.out.println();
         System.out.println("======= 온라인 서점 관리 =======");
-        System.out.println(" 1. 새 상품 등록");
-        System.out.println(" 2. 전체 보기");
-        System.out.println(" 3. 검색");
-        System.out.println(" 4. 삭제");
-        System.out.println(" 5. 판매");
-        System.out.println(" 6. 즐겨찾기 추가");
-        System.out.println(" 7. 즐겨찾기 조회");
-        System.out.println(" 8. 제품 수정");
-        System.out.println(" 9. 테스트 데이터 등록");
+        System.out.println(" 1. 베스트 3");
+        System.out.println(" 2. 새 상품 등록");
+        System.out.println(" 3. 전체 보기");
+        System.out.println(" 4. 검색");
+        System.out.println(" 5. 삭제");
+        System.out.println(" 6. 판매");
+        System.out.println(" 7. 즐겨찾기 추가");
+        System.out.println(" 8. 즐겨찾기 조회");
+        System.out.println(" 9. 제품 수정");
+        System.out.println("10. 테스트 데이터 등록");
         System.out.println(" 0. 종료");
         System.out.println("================================");
     }
@@ -100,7 +104,24 @@ public class BookStoreMain {
         }
     }
 
-    // 1. 새 상품 등록 : 종류 선택 → 공통 항목 입력 → 종류별 항목 입력
+    // 1. 베스트 3 : 판매량 상위 3개 상품을 한 줄에 하나씩 출력한다.
+    // 출력 형식 예) no.1 자바의 정석 30000원 판매량 3
+    private void showBestSellers() {
+        System.out.println();
+        System.out.println("--- 베스트 3 ---");
+
+        ArrayList<Product> best = service.getBestSellers(3);
+        if (best.isEmpty()) {
+            System.out.println("판매된 상품이 없습니다.");
+            return;
+        }
+        for (Product p : best) {
+            System.out.println("no." + p.getNo() + " " + p.getTitle() + " "
+                    + p.getPrice() + "원 판매량 " + p.getSalesCount());
+        }
+    }
+
+    // 2. 새 상품 등록 : 종류 선택 → 공통 항목 입력 → 종류별 항목 입력
     private void registerProduct(boolean isUpdate, int selectNo) {
         System.out.println();
         System.out.println(isUpdate ? "--- 상품 수정 ---"  : "--- 새 상품 등록 ---");
@@ -161,14 +182,14 @@ public class BookStoreMain {
         }
     }
 
-    // 2. 전체 보기
+    // 3. 전체 보기
     private void showAllProducts() {
         System.out.println();
         System.out.println("--- 전체 상품 ---");
         printList(service.getAllProducts());
     }
 
-    // 3. 제목 검색
+    // 4. 제목 검색
     private void searchProduct() {
         System.out.println();
         System.out.print("검색할 제목 : ");
@@ -176,7 +197,7 @@ public class BookStoreMain {
         printList(service.searchByTitle(keyword));
     }
 
-    // 4. 번호로 삭제
+    // 5. 번호로 삭제
     private void deleteProduct() {
         System.out.println();
         System.out.print("삭제할 상품번호 : ");
@@ -189,7 +210,7 @@ public class BookStoreMain {
         }
     }
 
-    // 5. 판매 : 상품번호와 판매 수량을 입력받아 누적한다.
+    // 6. 판매 : 상품번호와 판매 수량을 입력받아 누적한다.
     private void sellProduct() {
         System.out.println();
         System.out.print("판매할 상품번호 : ");
@@ -210,7 +231,7 @@ public class BookStoreMain {
         }
     }
 
-    // 9. 테스트 데이터 등록 (개발용 임시 기능)
+    // 10. 테스트 데이터 등록 (개발용 임시 기능)
     private void registerTestData() {
         service.addTestData();
         System.out.println("테스트 데이터가 등록되었습니다.");
