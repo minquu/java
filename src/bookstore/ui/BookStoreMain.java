@@ -65,6 +65,12 @@ public class BookStoreMain {
                 case 10:
                     registerTestData();
                     break;
+                case 11:
+                    showProductDetail();
+                    break;
+                case 12:
+                    showProductsByType();
+                    break;
                 case 0:
                     exit();
                     return;
@@ -87,6 +93,8 @@ public class BookStoreMain {
         System.out.println(" 8. 즐겨찾기 조회");
         System.out.println(" 9. 제품 수정");
         System.out.println("10. 테스트 데이터 등록");
+        System.out.println("11. 번호로 조회");
+        System.out.println("12. 종류별 조회");
         System.out.println(" 0. 종료");
         System.out.println("================================");
     }
@@ -235,6 +243,44 @@ public class BookStoreMain {
     private void registerTestData() {
         service.addTestData();
         System.out.println("테스트 데이터가 등록되었습니다.");
+    }
+
+    // 11. 번호로 조회 : 상품번호를 입력받아 해당 상품 하나의 정보를 출력한다.
+    private void showProductDetail() {
+        System.out.println();
+        System.out.print("조회할 상품번호 : ");
+        int no = readInt();
+
+        Product p = service.findByNo(no);
+        if (p == null) {   // 단건 조회는 결과가 없을 수 있으므로 null 확인
+            System.out.println("해당 번호의 상품이 없습니다.");
+            return;
+        }
+        // 실제 객체(Book/Album/EBook)의 toString()이 호출되어 종류별 항목까지 출력된다. (동적 바인딩)
+        System.out.println(p);
+        System.out.println("즐겨찾기 : " + (p.getIsFavorite() ? "등록됨" : "미등록"));
+    }
+
+    // 12. 종류별 조회 : 종류(책/음반/전자책)를 선택받아 해당 종류의 상품만 출력한다.
+    private void showProductsByType() {
+        System.out.println();
+        System.out.println("--- 종류별 조회 ---");
+
+        // 등록 화면과 같은 방식으로 enum의 values()를 이용해 선택지를 만든다.
+        ProductType[] types = ProductType.values();
+        for (int i = 0; i < types.length; i++) {
+            System.out.println(" " + (i + 1) + ". " + types[i].getLabel());
+        }
+        System.out.print("선택 > ");
+        int typeNum = readInt();
+        if (typeNum < 1 || typeNum > types.length) {   // 배열 범위 밖 입력 방어
+            System.out.println("잘못된 종류 번호입니다.");
+            return;
+        }
+        ProductType type = types[typeNum - 1];   // 화면 번호(1부터) → 배열 인덱스(0부터)
+
+        System.out.println("--- " + type.getLabel() + " 목록 ---");
+        printList(service.findByType(type));
     }
 
     // 0. 종료 : 파일에 저장하고 끝낸다.
