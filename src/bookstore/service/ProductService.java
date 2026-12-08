@@ -13,10 +13,11 @@ import bookstore.dto.Album;
 import bookstore.dto.Book;
 import bookstore.dto.EBook;
 import bookstore.dto.Product;
+import bookstore.dto.ProductType;
 
 /**
  * 상품 관리 서비스 클래스 (비즈니스 로직)
- * - 상품 목록을 ArrayList로 보관하고 등록/조회/검색/삭제/판매 기능을 제공한다.
+ * - 상품 목록을 ArrayList로 보관하고 등록/조회(번호·종류)/검색/삭제/판매 기능을 제공한다.
  * - 프로그램 시작 시 파일(book.dat)에서 목록을 읽고, 종료 시 파일에 저장한다.
  * - 화면 입출력(Scanner)은 사용하지 않는다. (UI 클래스의 역할)
  */
@@ -156,6 +157,33 @@ public class ProductService {
 
         // 상위 limit개만 잘라서 반환 (상품이 limit개보다 적으면 있는 만큼만)
         return new ArrayList<>(sorted.subList(0, Math.min(limit, sorted.size())));
+    }
+
+    // 상품번호로 단건 조회 : 번호가 일치하는 상품을 돌려주고, 없으면 null을 돌려준다.
+    // - 상품번호는 등록 시 1씩 증가하며 부여되므로 리스트 안에서 유일(unique)하다.
+    //   → 일치하는 상품을 찾는 즉시 반환한다. (최악 O(n) 선형 탐색)
+    // - 조회 결과가 "없음"일 수 있으므로 호출하는 쪽에서 null 여부를 반드시 확인해야 한다.
+    public Product findByNo(int no) {
+        for (Product p : list) {
+            if (p.getNo() == no) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    // 종류별 목록 조회 : 지정한 종류(책/음반/전자책)의 상품만 모아서 돌려준다.
+    // - 원본 list는 건드리지 않고 새 ArrayList에 담아 반환한다.
+    // - enum은 JVM 안에서 상수마다 인스턴스가 하나뿐(싱글턴)이므로 equals 대신 == 비교가 안전하다.
+    // - 해당 종류가 없으면 빈 리스트를 돌려준다. (null 대신 빈 컬렉션 → 호출부에서 null 체크 불필요)
+    public ArrayList<Product> findByType(ProductType type) {
+        ArrayList<Product> result = new ArrayList<>();
+        for (Product p : list) {
+            if (p.getType() == type) {
+                result.add(p);
+            }
+        }
+        return result;
     }
 
     // ===== 개발/테스트용 임시 메소드 =====
